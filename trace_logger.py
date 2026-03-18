@@ -58,6 +58,12 @@ def parse_args():
         help="hop당 probe 개수, 기본값: 3",
     )
     parser.add_argument(
+        "--protocol",
+        choices=("icmp", "udp", "tcp"),
+        default="udp",
+        help="traceroute 프로토콜, 기본값: udp",
+    )
+    parser.add_argument(
         "--resolve-hostnames",
         action="store_true",
         help="IP 대신 DNS 역조회 결과 표시 (기본값: 비활성화, -n 사용)",
@@ -107,6 +113,10 @@ def make_output_path(target, provided):
 
 def build_traceroute_command(args, command_path):
     cmd = [command_path]
+    if args.protocol == "icmp":
+        cmd.append("-I")
+    elif args.protocol == "tcp":
+        cmd.append("-T")
     if not args.resolve_hostnames:
         cmd.append("-n")
     cmd.extend(
@@ -164,6 +174,7 @@ def main():
         log.write("=== Trace Logger Start ===\n")
         log.write(f"Started At: {started_at}\n")
         log.write(f"Target: {args.target}\n")
+        log.write(f"Protocol: {args.protocol}\n")
         log.write(f"Interval Seconds: {args.interval}\n")
         log.write(f"Command: {shlex.join(trace_cmd)}\n")
         if args.count > 0:
